@@ -105,9 +105,10 @@ const WhichByte = (() => {
     return step.value
   }
 
-  function snippet(candidate, language) {
+  function snippet(candidate, language, base = 0) {
     const { kind, width, code, endian } = reader(candidate)
-    const { offset } = candidate
+    if (!Number.isInteger(base) || base < 0 || base > 4294967295) fail('offset')
+    const offset = base + candidate.offset
     const end = offset + width
     if (language === 'py') return [
       'import math, struct', '',

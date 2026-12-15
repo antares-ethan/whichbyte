@@ -2,7 +2,7 @@
 
 **Which bytes store a PNG’s width?** Two squares give two answers. Test a rectangle to see which one holds up.
 
-[Live demo](https://antares-ethan.github.io/whichbyte/) · [Use your files](https://antares-ethan.github.io/whichbyte/#files) · [Mystery file](https://antares-ethan.github.io/whichbyte/#puzzle=428) · [Offline ZIP](assets/whichbyte-0.1.zip) · [简体中文](README.zh-CN.md)
+[Live demo](https://antares-ethan.github.io/whichbyte/) · [Use your files](https://antares-ethan.github.io/whichbyte/#files) · [Mystery file](https://antares-ethan.github.io/whichbyte/#puzzle=428) · [Offline ZIP](https://github.com/antares-ethan/whichbyte/releases/download/v0.1.0/whichbyte-0.1.zip) · [简体中文](README.zh-CN.md)
 
 WhichByte finds numeric fields in your data files by example. Give it two or more files with known values, check the matching readers on a fresh file, then copy a small Python or JavaScript function. Everything runs locally. No install, API keys, model, analytics or uploads.
 
@@ -27,10 +27,19 @@ Omit the last `513` to predict before checking. The CLI writes JSON with the com
 
 ## Try your own files
 
-1. Double-click `docs/index.html`, or extract the [offline ZIP](assets/whichbyte-0.1.zip) and open `index.html`. Check its [SHA-256](assets/whichbyte-0.1.zip.sha256) if desired. The static site also works under a project subpath. `node scripts/preview.cjs` prints a loopback URL for just the demo.
+1. Double-click `docs/index.html`, or extract the [offline ZIP](https://github.com/antares-ethan/whichbyte/releases/download/v0.1.0/whichbyte-0.1.zip) and open `index.html`. Check its [SHA-256](https://github.com/antares-ethan/whichbyte/releases/download/v0.1.0/SHA256SUMS.txt) if desired. The static site also works under a project subpath. `node scripts/preview.cjs` prints a loopback URL for just the demo.
 2. Choose **Use my files**. Drop 2–12 data files with a common layout. Enter a known number per file, including at least two distinct values. For PNGs, **Fill values from PNG widths** checks the signature, IHDR length, type, checksum and width. This optional label shortcut does no full image validation. You can download [coast](docs/samples/coast.png), [alpine](docs/samples/alpine.png) and [desert](docs/samples/desert.png) to practice.
 3. Set aside a different file as the test. Choose **Find readers**, inspect the alternatives, enter the real value and check them. The test file never enters the fit. Vary related fields independently. For example, try a value above 65535 to challenge two-byte results.
 4. **Export reader** copies or downloads a function for the selected offset and type. Call `read_field(data)` on Python bytes or `readField(bytes)` on a JavaScript Uint8Array, starting at byte zero of the original file. The functions check bounds and finite values. Rejected and unreadable selections cannot be exported. **Clear all** removes the working set from the app.
+
+**Try a SQLite blind test.** Extract the [independent examples](https://github.com/antares-ethan/whichbyte/releases/download/v0.1.0/WhichByte-blind-tests.zip). The three empty databases were generated for this experiment. No personal data is needed. Leave **All types** selected and **Start byte** at `0`. Label `red.sqlite` with `-17` and `blue.sqlite` with `1000003`. Choose `green.sqlite` as the test file and click **Find readers** before entering its value.
+
+<details>
+<summary>Reveal the prediction and check it with SQLite</summary>
+
+The `i32be` reader at byte 60 (`0x3C`) predicts `20261216`. This is SQLite’s [user version number](https://www.sqlite.org/fileformat2.html#user_version_number). To verify it from the extracted folder, run `sqlite3 -readonly green.sqlite 'PRAGMA user_version;'`.
+
+</details>
 
 For another experiment, [puzzle 428](https://antares-ethan.github.io/whichbyte/#puzzle=428) plants altitude and a decoy at two positions in synthetic logs. The generator uses unsigned 16-bit little-endian values. **New puzzle** changes the seed. The shared fragment contains only an integer from 0 through 999999999. It reproduces the same logs and starts unsolved.
 

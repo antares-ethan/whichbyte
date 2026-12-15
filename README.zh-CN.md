@@ -2,7 +2,7 @@
 
 **PNG 的宽度存在哪几个字节里？** 两张正方形图片给出了两个答案。换一张长方形图片，就能检验哪个答案成立。
 
-[在线示例](https://antares-ethan.github.io/whichbyte/) · [使用自己的文件](https://antares-ethan.github.io/whichbyte/#files) · [神秘文件](https://antares-ethan.github.io/whichbyte/#puzzle=428) · [离线压缩包](assets/whichbyte-0.1.zip) · [English](README.md)
+[在线示例](https://antares-ethan.github.io/whichbyte/) · [使用自己的文件](https://antares-ethan.github.io/whichbyte/#files) · [神秘文件](https://antares-ethan.github.io/whichbyte/#puzzle=428) · [离线压缩包](https://github.com/antares-ethan/whichbyte/releases/download/v0.1.0/whichbyte-0.1.zip) · [English](README.md)
 
 WhichByte 根据示例定位数据文件中的数值字段。给出至少两个文件和各自的已知数值，用新文件检验候选，再复制一段 Python 或 JavaScript 读取函数。所有计算都在本机完成，无需安装依赖、模型或 API 密钥。没有统计追踪，也不会上传文件。打开网页后点击右上角的「中文」。
 
@@ -27,10 +27,19 @@ node whichbyte.cjs --type u32be docs/samples/coast.png 96 docs/samples/alpine.pn
 
 ## 使用自己的文件
 
-1. 双击 `docs/index.html`，或解压[离线压缩包](assets/whichbyte-0.1.zip)后打开 `index.html`。可用 [SHA-256](assets/whichbyte-0.1.zip.sha256) 校验。静态页面也支持项目子路径。运行 `node scripts/preview.cjs` 可启动仅提供示例站点的本地预览。
+1. 双击 `docs/index.html`，或解压[离线压缩包](https://github.com/antares-ethan/whichbyte/releases/download/v0.1.0/whichbyte-0.1.zip)后打开 `index.html`。可用 [SHA-256](https://github.com/antares-ethan/whichbyte/releases/download/v0.1.0/SHA256SUMS.txt) 校验。静态页面也支持项目子路径。运行 `node scripts/preview.cjs` 可启动仅提供示例站点的本地预览。
 2. 选择「使用我的文件」，拖入 2 到 12 个布局相同的数据文件。分别输入已知数值，至少有两个不同的值。对于 PNG，可用「从 PNG 宽度填充值」检查文件签名、IHDR 长度、类型、校验码和宽度。此功能只用于填写标签，不验证整张图片。可下载 [coast](docs/samples/coast.png)、[alpine](docs/samples/alpine.png) 和 [desert](docs/samples/desert.png) 练习。
 3. 另选一个新文件作为测试文件。点击「查找读取方式」，检查不同候选的预测，输入真实值并验证。测试文件不会参与拟合。尽量单独改变目标字段。例如，用大于 65535 的值排除双字节候选。
 4. 点击「导出读取代码」，复制或下载当前候选的函数。向 Python 的 `read_field(data)` 传入 bytes，或向 JavaScript 的 `readField(bytes)` 传入 Uint8Array。数据应从原文件的第零字节开始。函数会检查长度和数值是否有限。无法读取或检验失败的候选会禁用导出。「全部清空」移除应用中的文件与结果。
+
+**试试 SQLite 盲测。** 解压[独立测试样例](https://github.com/antares-ethan/whichbyte/releases/download/v0.1.0/WhichByte-blind-tests.zip)。三个空数据库都为这次实验生成，无需提供个人数据。保留「全部类型」和起始字节 `0`，给 `red.sqlite` 填入 `-17`，给 `blue.sqlite` 填入 `1000003`。选择 `green.sqlite` 作为测试文件，先点「查找读取方式」，暂时不要输入真实值。
+
+<details>
+<summary>查看预测结果并用 SQLite 验证</summary>
+
+从偏移 60（`0x3C`）按 `i32be` 读取，预测值为 `20261216`。这个位置存放的是 SQLite 的[用户版本号](https://www.sqlite.org/fileformat2.html#user_version_number)。可在解压目录运行 `sqlite3 -readonly green.sqlite 'PRAGMA user_version;'` 验证。
+
+</details>
 
 [第 428 题](https://antares-ethan.github.io/whichbyte/#puzzle=428)在合成记录里埋入海拔和干扰字段。两者都是 16 位小端无符号整数。点击「换一题」改变种子。分享链接的片段只包含一个 0 到 999999999 的整数种子，可以重建同一组记录，并从未解状态开始。
 
